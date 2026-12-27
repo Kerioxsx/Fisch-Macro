@@ -78,6 +78,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun disconnect() {
         SessionService.stop(app)
         app.auth.disconnect()
+        app.profiles.clearSoundtracks()
+        reloadProfiles()
         app.sessionStatus.value = null
         mutable.update { it.copy(connected = false, userName = null, playback = null, playlists = emptyList()) }
     }
@@ -100,6 +102,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (e: SpotifyError.RateLimited) {
                     wait = e.retryAfterSeconds * 1000 + 1000
                     report(e)
+                } catch (e: SpotifyError.QuotaExceeded) {
+                    wait = e.retryAfterSeconds * 1000
+                    report(e)
                 } catch (e: SpotifyError) {
                     report(e)
                     wait = 10_000
@@ -121,6 +126,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             app.coordinator.userPaused()
             app.api.pause()
         } else {
+            app.coordinator.userResumed()
             app.api.resume(state.value.playback?.device?.id)
         }
     }

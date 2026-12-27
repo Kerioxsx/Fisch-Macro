@@ -69,6 +69,9 @@ class SpotifyApiTest {
         assertFailsWith<SpotifyError.NoActiveDevice> {
             api(FakeTransport(error(404, "NO_ACTIVE_DEVICE"))).pause()
         }
+        assertFailsWith<SpotifyError.QuotaExceeded> {
+            api(FakeTransport(error(429, "QUOTA_EXCEEDED"))).pause()
+        }
         val limited = assertFailsWith<SpotifyError.RateLimited> {
             api(FakeTransport(HttpResponse(429, "", 7))).pause()
         }

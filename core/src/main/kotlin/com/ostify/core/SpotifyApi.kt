@@ -96,6 +96,7 @@ class SpotifyApi(private val auth: SpotifyAuth, private val transport: HttpTrans
             reason == "PREMIUM_REQUIRED" -> SpotifyError.PremiumRequired()
             reason == "NO_ACTIVE_DEVICE" -> SpotifyError.NoActiveDevice()
             response.status == 403 -> SpotifyError.Forbidden(message)
+            reason == "QUOTA_EXCEEDED" -> SpotifyError.QuotaExceeded(response.retryAfterSeconds ?: 3600)
             response.status == 429 -> SpotifyError.RateLimited(response.retryAfterSeconds ?: 1)
             else -> SpotifyError.Api(response.status, message)
         }

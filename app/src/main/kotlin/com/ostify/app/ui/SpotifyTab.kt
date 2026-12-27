@@ -17,9 +17,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -59,6 +59,10 @@ fun SpotifyTab(state: UiState, viewModel: MainViewModel) {
         Text("Connected" + (state.userName?.let { " as $it" } ?: ""), Modifier.weight(1f))
         OutlinedButton(onClick = viewModel::disconnect) { Text("Disconnect") }
     }
+    Text(
+        "Disconnecting deletes your tokens and each game's soundtrack choice from this device.",
+        style = MaterialTheme.typography.bodySmall,
+    )
 
     val playback = state.playback
     val track = playback?.track
@@ -110,12 +114,12 @@ fun SpotifyTab(state: UiState, viewModel: MainViewModel) {
 /** Artwork is shown uncropped and unaltered, and kept in memory only. */
 @Composable
 private fun Artwork(url: String?) {
-    val bitmap by produceState<ImageBitmap?>(null, url) {
-        value = null
-        if (url == null || !url.startsWith("https://")) return@produceState
-        value = withContext(Dispatchers.IO) {
+    var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        val address = url?.takeIf { it.startsWith("https://") } ?: return@LaunchedEffect
+        bitmap = withContext(Dispatchers.IO) {
             try {
-                URL(url).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+                URL(address).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
             } catch (e: IOException) {
                 null
             }

@@ -24,16 +24,23 @@ class SessionCoordinator(
     private var startedAt = 0L
     private var resumeAvailable = false
     private var interruptionReported = false
+    private var pausedByUser = false
 
     /** The user paused on purpose, so do not auto-resume this session. */
     fun userPaused() {
         resumeAvailable = false
+        pausedByUser = true
+    }
+
+    fun userResumed() {
+        pausedByUser = false
     }
 
     /** Forget the current session so the next tick starts it again. */
     fun reset() {
         active = null
         resumeAvailable = false
+        pausedByUser = false
     }
 
     /** Call with the foreground package, or null when it is unknown. */
@@ -65,11 +72,13 @@ class SessionCoordinator(
             // Coming back to a game continues the soundtrack instead of restarting it.
             val loaded = state != null &&
                 (state.contextUri == target.value || state.track?.uri == target.value)
-            when {
-                !loaded -> player.play(target, pickDevice(state))
-                !state!!.isPlaying -> player.resume(pickDevice(state))
+            if (!loaded) {
+                pausedByUser = false
+                player.play(target, pickDevice(state))
+            } else if (!state!!.isPlaying && !pausedByUser) {
+                player.resume(pickDevice(state))
             }
-            resumeAvailable = true
+            resumeAvailable = !pausedByUser
         }
         onEvent(SessionEvent.Started(profile))
     }

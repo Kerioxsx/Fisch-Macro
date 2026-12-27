@@ -73,12 +73,31 @@ class SessionTest {
     }
 
     @Test
+    fun `disconnecting forgets soundtracks but keeps games`() {
+        profiles.clearSoundtracks()
+        val restored = ProfileRepository(store)
+        assertEquals(2, restored.all().size)
+        assertTrue(restored.all().all { it.soundtrackUri == null })
+    }
+
+    @Test
     fun `a deliberate pause is not undone`() = runTest {
         coordinator.tick("app.gamenative")
         coordinator.userPaused()
         player.state = paused()
         coordinator.tick("app.gamenative")
         assertTrue("resume" !in player.calls)
+    }
+
+    @Test
+    fun `leaving and returning keeps a deliberate pause`() = runTest {
+        coordinator.tick("app.gamenative")
+        coordinator.userPaused()
+        player.state = PlaybackState(false, null, 0, null, "spotify:playlist:a")
+        player.calls.clear()
+        coordinator.tick("com.ostify.app")
+        coordinator.tick("app.gamenative")
+        assertTrue(player.calls.isEmpty())
     }
 
     @Test

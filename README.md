@@ -8,15 +8,22 @@ records that you did. It plays no audio and captures none.
 
 ## Before you rely on it: Spotify's rules
 
-According to search results quoting [Spotify's Developer Policy](https://developer.spotify.com/policy/),
-apps must not synchronise Spotify recordings with visual media, or overlap Spotify content with other
-audio. Music chosen to play over a game may fall under either rule. Spotify could refuse wider access
-or revoke the app's Client ID. Read the policy before sharing or publishing OSTify. The official page
-had not been read directly when this was written.
+[Spotify's Developer Policy](https://developer.spotify.com/policy/) (the version effective 7 January
+2027) says:
+
+> Do not synchronize any sound recordings with any visual media […]
+>
+> Do not permit any device or system to segue, mix, re-mix, or overlap any Spotify Content with any
+> other audio content
+
+Starting music for a game and playing it over the game's effects may fall under either rule. Spotify
+could refuse wider access or revoke the app's Client ID. Keep this in mind before sharing or
+publishing OSTify. See also [PRIVACY.md](PRIVACY.md).
 
 ## What is implemented
 
 - Sign-in with Authorization Code + PKCE (no client secret), disconnect, token refresh and re-sign-in
+- A new sign-in every 180 days, when Spotify expires the refresh token
 - Tokens encrypted with an Android Keystore key; app backup disabled
 - Current track, artist, artwork, device and playing state
 - Play, pause, previous, next and seek
@@ -24,14 +31,15 @@ had not been read directly when this was written.
 - Game profiles remembered between launches
 - **Launch** button: selects the profile, starts its soundtrack and opens the app
 - Optional detection of a profile's app coming to the front
-- One automatic resume if Spotify pauses within 20 seconds of a game starting (can be switched off)
-- Messages for sign-in failure, non-Premium, no device, refused account, rate limit and network loss
+- With detection on: one automatic resume if Spotify pauses within 20 seconds of a game starting
+  (can be switched off). Returning to a game also resumes its soundtrack, unless you paused in OSTify.
+- Messages for sign-in failure, non-Premium, no device, refused account, rate limit, used-up quota and network loss
 
 ## What you need
 
-- **Spotify Premium.** Playback control requires it, and so does owning a Development Mode app.
+- **Spotify Premium.** Playback control requires it, and so does owning a Web API app.
 - **Your own Spotify app** from the [developer dashboard](https://developer.spotify.com/dashboard).
-  Development Mode allows only a few listed users (reported as 5).
+  A personal app can have up to five allowlisted users.
 - **The Spotify app** (or another Spotify Connect device) running and recently used.
 - Android 10 or newer.
 - For detection only: **Usage access**, granted in Android settings. No root.
@@ -49,7 +57,7 @@ If the dashboard or sign-in rejects the redirect URI, see *Limitations*.
 With JDK 17 or newer and the Android SDK (platform 35):
 
 ```sh
-./gradlew :core:test :app:assembleDebug
+./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -77,16 +85,18 @@ local Spotify app and can be added behind the `PlayerControl` interface if that 
   same, so select the profile (or use **Launch**) for the game you're about to play.
 - With two screens, the most recently resumed app counts as the game.
 - Whether Spotify and a game play together depends on the game's audio-focus behaviour.
-- Spotify's handling of custom-scheme redirect URIs is reported inconsistently. If yours is rejected,
+- Spotify documents custom-scheme redirect URIs as allowed for mobile apps. If yours is rejected,
   an HTTPS App Link on a domain you control is needed; change `SpotifyAuth.REDIRECT_URI` and the
   manifest intent filter.
 - Local files and podcasts have limited metadata.
-- Spotify's logo is not bundled; check its design guidelines before distributing.
+- Spotify requires its logo for attribution and a link back wherever its metadata appears. The logo is
+  not bundled and the playlist picker has no links, so fix both before distributing.
 - No offline control.
 
 ## Testing
 
-Unit tests in `core/` use made-up responses. They check the logic, **not** live Spotify behaviour.
+Unit tests in `core/` use made-up responses, and Robolectric tests in `app/` open the screens on a
+simulated Android. They do **not** test live Spotify behaviour, Keystore storage or game detection.
 Nothing here has yet been run against a real account or device.
 
 ### Manual checks

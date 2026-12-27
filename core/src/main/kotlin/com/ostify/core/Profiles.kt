@@ -59,6 +59,13 @@ class ProfileRepository(private val store: ProfileStore) {
         persist()
     }
 
+    /** Removes everything that came from the Spotify account; the games themselves stay. */
+    @Synchronized
+    fun clearSoundtracks() {
+        profiles.replaceAll { it.copy(soundtrackUri = null, soundtrackName = null) }
+        persist()
+    }
+
     @Synchronized
     fun select(id: String) {
         val profile = profiles.firstOrNull { it.id == id } ?: return

@@ -34,6 +34,8 @@ sealed class SpotifyError(message: String) : Exception(message) {
         "Spotify refused the request: $detail. In Development Mode, your account must be on the app's user list.",
     )
     class RateLimited(val retryAfterSeconds: Long) : SpotifyError("Spotify rate limit. Retry in $retryAfterSeconds s.")
+    class QuotaExceeded(val retryAfterSeconds: Long) :
+        SpotifyError("Your Spotify app has used up its request quota. Try again later.")
     class Network(detail: String) : SpotifyError("Cannot reach Spotify ($detail). Check your connection.")
     class Api(val status: Int, detail: String) : SpotifyError("Spotify error $status: $detail")
 }

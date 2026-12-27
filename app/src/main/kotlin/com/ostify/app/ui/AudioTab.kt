@@ -15,7 +15,7 @@ import com.ostify.app.UiState
 @Composable
 fun AudioTab(state: UiState, viewModel: MainViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Resume once if Spotify pauses while a game starts", Modifier.weight(1f))
+        Text("Resume once if Spotify pauses while a game starts (needs detection)", Modifier.weight(1f))
         Switch(checked = state.autoResume, onCheckedChange = viewModel::setAutoResume)
     }
     Section(
